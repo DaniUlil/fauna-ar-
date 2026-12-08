@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e2b21" />
+  <title>Fauna AR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.1.4/dist/mindar-image.prod.js"></script>
+  <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.1.4/dist/mindar-image-aframe.prod.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <section id="menu" class="screen dark active">
+    <div class="menu-in">
+      <h1 class="brand">Fauna AR</h1>
+      <p class="lead">Temukan satwa langka Indonesia lewat kartu, lalu lihat mereka muncul dalam 3D.</p>
+      <div class="logo"><img src="assets/foto/hero.png" alt="Fauna AR, Hewan Endemik Indonesia" /></div>
+      <div id="chips" class="chips"></div>
+      <button class="btn cta" id="btnScan">Mulai scan</button>
+      <div class="duo"><button class="btn ghost" id="btnKoleksi">Koleksi</button><button class="btn ghost" id="btnKuis">Kuis</button></div>
+      <p class="note">Siapkan kartu marker dan izinkan kamera saat diminta.</p>
+    </div>
+  </section>
+
+  <section id="scan" class="screen">
+    <a-scene id="scene" embedded
+      mindar-image="imageTargetSrc: ./assets/targets.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no;"
+      color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights"
+      vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+      <a-assets>
+        <a-asset-item id="m0" src="./assets/models/orangutan.glb"></a-asset-item>
+        <a-asset-item id="m1" src="./assets/models/komodo.glb"></a-asset-item>
+        <a-asset-item id="m2" src="./assets/models/maleo.glb"></a-asset-item>
+      </a-assets>
+      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+      <!-- ATUR scale / rotation / position tiap model di sini (salin nilai scale yang sudah pas) -->
+      <a-entity id="t0" mindar-image-target="targetIndex: 0"><a-gltf-model src="#m0" scale="0.008 0.008 0.008" rotation="90 0 0"></a-gltf-model></a-entity>
+      <a-entity id="t1" mindar-image-target="targetIndex: 1"><a-gltf-model src="#m1" scale="0.0003 0.0003 0.0003" rotation="90 0 0"></a-gltf-model></a-entity>
+      <a-entity id="t2" mindar-image-target="targetIndex: 2"><a-gltf-model src="#m2" scale="1.5 1.5 1.5" rotation="90 0 0"></a-gltf-model></a-entity>
+    </a-scene>
+
+    <div class="ui">
+      <header class="top">
+        <button class="icon" data-ke="menu" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="pill"><i class="dot"></i><span id="pillTxt">Memuat kamera</span></div>
+      </header>
+      <div id="vf" class="vf"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>
+      <div id="hint" class="hint">Arahkan kamera ke kartu hewan</div>
+      <div id="err" class="err hidden"><b>Kamera tidak bisa dibuka</b><p>Izinkan akses kamera di pengaturan browser, lalu muat ulang halaman.</p><button class="btn cta" onclick="location.reload()">Muat ulang</button></div>
+
+      <div id="infoCard" class="sheet hidden">
+        <button class="grip" id="grip" aria-label="Ciutkan atau buka info"></button>
+        <div class="s-head"><div><h2 id="nama"></h2><div id="ilmiah" class="ilmiah"></div></div><span id="chip" class="chip"><i></i><b id="statusTxt"></b></span></div>
+        <div class="s-detail"><p><span>Habitat</span><em id="habitat"></em></p><p id="fakta"></p></div>
+        <div class="acts">
+          <button class="act" id="btnSuara"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 010 6"/></svg>Dengarkan</button>
+          <button class="act" id="btnFoto"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/></svg>Ambil foto</button>
+        </div>
+      </div>
+
+      <div id="fotoModal" class="modal hidden"><div class="m-box"><img id="fotoHasil" alt="Hasil foto" />
+        <div class="acts"><a class="btn cta" id="fotoUnduh" download="fauna-ar.png">Simpan foto</a><button class="btn ghost" id="fotoTutup">Tutup</button></div></div></div>
+    </div>
+  </section>
+
+  <section id="koleksi" class="screen">
+    <header class="bar"><button class="icon" data-ke="menu" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Koleksi</h1></header>
+    <p class="intro">Tiga satwa yang bisa kamu temukan lewat kartu marker.</p>
+    <div id="listKoleksi" class="list"></div>
+  </section>
+
+  <section id="kuis" class="screen">
+    <header class="bar"><button class="icon" data-ke="menu" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="kuisBar">Kuis</h1></header>
+    <div id="segs" class="segs"></div>
+    <div id="kuisBody" class="list"></div>
+  </section>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
